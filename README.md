@@ -22,7 +22,7 @@ A complete web-based **Student Information System** built using PHP, **Cloudflar
 
 ## 🛠️ Technology Stack & Deployment Architecture
 
-- **Backend:** PHP 8.2 (with Cloudflare D1 REST API driver `D1Client.php` + local `mysqli` fallback)
+- **Backend:** PHP 8.2 (with Cloudflare D1 REST API driver `D1Client.php`)
 - **Hosting Platform:** [Render](https://render.com) (Docker Container Web Service)
 - **Database:** [Cloudflare D1](https://developers.cloudflare.com/d1/) (Serverless SQLite database)
 - **Frontend Framework:** AdminLTE 3, Bootstrap 4, FontAwesome 5, jQuery, DataTables, SweetAlert2
