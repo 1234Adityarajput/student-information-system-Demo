@@ -1,9 +1,8 @@
 FROM php:8.2-apache
 
-# Install required system dependencies and PHP extensions (gd, curl)
+# Install required system dependencies and PHP extensions (gd; curl & openssl are built into php:8.2-apache)
 RUN apt-get update && apt-get install -y \
     ca-certificates \
-    libcurl4-openssl-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
@@ -11,7 +10,7 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd curl \
+    && docker-php-ext-install -j$(nproc) gd \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache mod_rewrite
