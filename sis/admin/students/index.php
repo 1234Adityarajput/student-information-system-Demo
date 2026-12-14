@@ -38,8 +38,8 @@
 				<tbody>
 					<?php 
 						$i = 1;
-						$qry = $conn->query("SELECT *,concat(lastname,', ',firstname,' ',middlename) as fullname from `student_list` order by concat(lastname,', ',firstname,' ',middlename) asc ");
-						if ($qry && $qry instanceof mysqli_result):
+						$qry = $conn->query("SELECT *,concat(lastname,', ',firstname,' ',COALESCE(middlename,'')) as fullname from `student_list` order by concat(lastname,', ',firstname,' ',COALESCE(middlename,'')) asc ");
+						if ($qry && is_object($qry) && method_exists($qry, 'fetch_assoc')):
 							while($row = $qry->fetch_assoc()):
 					?>
 						<tr>

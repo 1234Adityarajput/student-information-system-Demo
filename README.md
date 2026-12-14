@@ -1,6 +1,6 @@
 # Student Information System (SIS)
 
-A complete web-based **Student Information System** built using PHP, MySQL (Aiven Cloud Ready), Bootstrap 4, and AdminLTE 3.
+A complete web-based **Student Information System** built using PHP, **Cloudflare D1 (SQLite)**, Bootstrap 4, and AdminLTE 3.
 
 ---
 
@@ -22,9 +22,9 @@ A complete web-based **Student Information System** built using PHP, MySQL (Aive
 
 ## 🛠️ Technology Stack & Deployment Architecture
 
-- **Backend:** PHP 8.2 (Object-Oriented + Procedural with `mysqli`)
+- **Backend:** PHP 8.2 (with Cloudflare D1 REST API driver `D1Client.php` + local `mysqli` fallback)
 - **Hosting Platform:** [Render](https://render.com) (Docker Container Web Service)
-- **Database:** [Aiven MySQL](https://aiven.io) (Cloud MySQL with SSL/TLS encryption enabled)
+- **Database:** [Cloudflare D1](https://developers.cloudflare.com/d1/) (Serverless SQLite database)
 - **Frontend Framework:** AdminLTE 3, Bootstrap 4, FontAwesome 5, jQuery, DataTables, SweetAlert2
 - **Dynamic Port & Routing:** Dynamic Render `$PORT` binding via Apache startup script (`start.sh`)
 
@@ -32,30 +32,30 @@ A complete web-based **Student Information System** built using PHP, MySQL (Aive
 
 ## ⚙️ Environment Variables (Render Web Service)
 
-The following Environment Variables are configured in the Render Dashboard:
+Configure the following Environment Variables in the Render Dashboard:
 
 | Variable | Description | Example Value |
 | :--- | :--- | :--- |
-| `DB_SERVER` | Aiven Cloud MySQL Host | `mysql-xxxx.aivencloud.com` |
-| `DB_PORT` | Aiven Cloud MySQL Port | `26284` |
-| `DB_USERNAME` | MySQL Username | `avnadmin` |
-| `DB_PASSWORD` | MySQL Password | *(Your Aiven Password)* |
-| `DB_NAME` | Database Name | `defaultdb` |
-| `DB_SSL` | Enable SSL encryption | `true` |
+| `CF_API_TOKEN` | Cloudflare API Token with D1 Edit permission | `cfat_...` |
+| `CF_ACCOUNT_ID` | Cloudflare Account ID | `32cbc60d58af68dc6887fa102e910269` |
+| `CF_D1_DATABASE_ID` | Cloudflare D1 Database UUID | `0fd3dce3-8a2f-45e9-a234-5c1a448d9693` |
 | `BASE_URL` | Base Application URL | `https://student-information-system-5wqk.onrender.com/` |
 
 ---
 
-## 🚀 How to Run Locally (via XAMPP)
+## 🚀 Database Migration & Verification (CLI)
 
-1. Download and install [XAMPP](https://www.apachefriends.org/).
-2. Copy the `sis` folder into your XAMPP web root: `C:/xampp/htdocs/sis`.
-3. Start **Apache** and **MySQL** in the XAMPP Control Panel.
-4. Open [http://localhost/phpmyadmin](http://localhost/phpmyadmin).
-5. Create a new database named `sis_db`.
-6. Import `sis/database/sis_db.sql`.
-7. Open [http://localhost/sis](http://localhost/sis) in your browser.
-8. Login with `admin` / `admin123`.
+To verify your Cloudflare D1 connection:
+
+```bash
+php test_d1.php
+```
+
+To import/re-seed the schema and initial data into Cloudflare D1:
+
+```bash
+php migrate_d1.php
+```
 
 ---
 
@@ -65,13 +65,14 @@ The following Environment Variables are configured in the Render Dashboard:
 ├── Dockerfile                  # Production Docker container configuration (PHP 8.2 + Apache)
 ├── render.yaml                 # Render Blueprint deployment definition
 ├── start.sh                    # Dynamic Apache PORT startup script
-├── test_aiven.php              # Aiven MySQL CLI connection verification tool
+├── test_d1.php                 # Cloudflare D1 CLI connection verification tool
+├── migrate_d1.php              # CLI importer for sis_db_d1.sql -> Cloudflare D1
 ├── README.md                   # Project documentation & credentials
 └── sis/                        # Main Application Code
     ├── admin/                  # Admin Dashboard, Student management, Departments, Courses
-    ├── classes/                # Business logic (DBConnection.php, Login.php, SystemSettings.php)
-    ├── database/               # Database SQL schema (sis_db.sql)
-    ├── db_setup.php            # 1-Click Database Setup & Importer tool for Cloud DBs
+    ├── classes/                # Business logic (D1Client.php, DBConnection.php, Login.php, Master.php, SystemSettings.php, Users.php)
+    ├── database/               # Database SQL schemas (sis_db_d1.sql for D1, sis_db.sql for MySQL)
+    ├── db_setup.php            # 1-Click Database Setup & Health Check tool
     ├── dist/                   # AdminLTE 3 CSS, JS & theme assets
     ├── plugins/                # Bootstrap, jQuery, FontAwesome, DataTables libraries
     ├── uploads/                # User avatars, logos, and system images

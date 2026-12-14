@@ -1,6 +1,6 @@
 <?php
 if(isset($_GET['id'])){
-    $qry = $conn->query("SELECT *, CONCAT(lastname,', ', firstname,' ', middlename) as fullname FROM `student_list` where id = '{$_GET['id']}'");
+    $qry = $conn->query("SELECT *, CONCAT(lastname,', ', firstname,' ', COALESCE(middlename,'')) as fullname FROM `student_list` where id = '{$_GET['id']}'");
     if($qry->num_rows > 0){
         $res = $qry->fetch_array();
         foreach($res as $k => $v){

@@ -17,7 +17,7 @@ class SystemSettings extends DBConnection{
 		if ($this->conn && !($this->conn->connect_error)) {
 			$sql = "SELECT * FROM system_info";
 			$qry = @$this->conn->query($sql);
-			if ($qry && $qry instanceof mysqli_result) {
+			if ($qry && is_object($qry) && method_exists($qry, 'fetch_assoc')) {
 				while($row = $qry->fetch_assoc()){
 					$_SESSION['system_info'][$row['meta_field']] = $row['meta_value'];
 				}
@@ -37,7 +37,7 @@ class SystemSettings extends DBConnection{
 		if ($this->conn && !($this->conn->connect_error)) {
 			$sql = "SELECT * FROM system_info";
 			$qry = @$this->conn->query($sql);
-			if ($qry && $qry instanceof mysqli_result) {
+			if ($qry && is_object($qry) && method_exists($qry, 'fetch_assoc')) {
 				while($row = $qry->fetch_assoc()){
 					if(isset($_SESSION['system_info'][$row['meta_field']])) unset($_SESSION['system_info'][$row['meta_field']]);
 					$_SESSION['system_info'][$row['meta_field']] = $row['meta_value'];
@@ -50,12 +50,15 @@ class SystemSettings extends DBConnection{
 	function update_settings_info(){
 		$data = "";
 		foreach ($_POST as $key => $value) {
-			if(!in_array($key,array("content")))
-			if(isset($_SESSION['system_info'][$key])){
-				$value = str_replace("'", "&apos;", $value);
-				$qry = $this->conn->query("UPDATE system_info set meta_value = '{$value}' where meta_field = '{$key}' ");
-			}else{
-				$qry = $this->conn->query("INSERT into system_info set meta_value = '{$value}', meta_field = '{$key}' ");
+			if(!in_array($key,array("content"))){
+				$ekey = $this->conn->real_escape_string($key);
+				if(isset($_SESSION['system_info'][$key])){
+					$evalue = $this->conn->real_escape_string(str_replace("'", "&apos;", $value));
+					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$evalue}' where meta_field = '{$ekey}' ");
+				}else{
+					$evalue = $this->conn->real_escape_string($value);
+					$qry = $this->conn->query("INSERT into system_info (`meta_field`, `meta_value`) VALUES ('{$ekey}', '{$evalue}') ");
+				}
 			}
 		}
 		if(isset($_POST['content']))
@@ -95,11 +98,12 @@ class SystemSettings extends DBConnection{
 				}
 			}
 			if(isset($uploaded_img) && $uploaded_img == true){
+				$efname = $this->conn->real_escape_string($fname);
 				if(isset($_SESSION['system_info']['logo'])){
-					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$fname}' where meta_field = 'logo' ");
+					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$efname}' where meta_field = 'logo' ");
 					if(is_file(base_app.$_SESSION['system_info']['logo'])) unlink(base_app.$_SESSION['system_info']['logo']);
 				}else{
-					$qry = $this->conn->query("INSERT into system_info set meta_value = '{$fname}',meta_field = 'logo' ");
+					$qry = $this->conn->query("INSERT into system_info (`meta_field`, `meta_value`) VALUES ('logo', '{$efname}') ");
 				}
 				unset($uploaded_img);
 			}
@@ -133,11 +137,12 @@ class SystemSettings extends DBConnection{
 				}
 			}
 			if(isset($uploaded_img) && $uploaded_img == true){
+				$efname = $this->conn->real_escape_string($fname);
 				if(isset($_SESSION['system_info']['cover'])){
-					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$fname}' where meta_field = 'cover' ");
+					$qry = $this->conn->query("UPDATE system_info set meta_value = '{$efname}' where meta_field = 'cover' ");
 					if(is_file(base_app.$_SESSION['system_info']['cover'])) unlink(base_app.$_SESSION['system_info']['cover']);
 				}else{
-					$qry = $this->conn->query("INSERT into system_info set meta_value = '{$fname}',meta_field = 'cover' ");
+					$qry = $this->conn->query("INSERT into system_info (`meta_field`, `meta_value`) VALUES ('cover', '{$efname}') ");
 				}
 				unset($uploaded_img);
 			}

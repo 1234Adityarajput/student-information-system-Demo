@@ -41,7 +41,7 @@
 					<?php 
 						$i = 1;
 						$qry = $conn->query("SELECT * from `department_list` where delete_flag = 0 order by `name` asc ");
-						if ($qry && $qry instanceof mysqli_result):
+						if ($qry && is_object($qry) && method_exists($qry, 'fetch_assoc')):
 							while($row = $qry->fetch_assoc()):
 					?>
 						<tr>

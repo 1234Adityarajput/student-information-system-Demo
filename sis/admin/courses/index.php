@@ -43,7 +43,7 @@
 					<?php 
 						$i = 1;
 						$qry = $conn->query("SELECT c.*,d.name as department from `course_list` c inner join department_list d on c.department_id = d.id where c.delete_flag = 0 order by c.`name` asc ");
-						if ($qry && $qry instanceof mysqli_result):
+						if ($qry && is_object($qry) && method_exists($qry, 'fetch_assoc')):
 							while($row = $qry->fetch_assoc()):
 					?>
 						<tr>

@@ -20,23 +20,44 @@ Class Master extends DBConnection {
 			exit;
 		}
 	}
-	function save_department(){
-		extract($_POST);
-		$data = "";
-		foreach($_POST as $k =>$v){
-			if(!in_array($k,array('id'))){
-				if(!is_numeric($v))
-					$v = $this->conn->real_escape_string($v);
-				if(!empty($data)) $data .=",";
-				$data .= " `{$k}`='{$v}' ";
+	private function build_insert_sql($table, $fields, $exclude = array('id')){
+		$cols = array();
+		$vals = array();
+		foreach($fields as $k => $v){
+			if(!in_array($k, $exclude)){
+				$col = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$k);
+				if($col === '') continue;
+				$escaped = $this->conn->real_escape_string((string)$v);
+				$cols[] = "`{$col}`";
+				$vals[] = "'{$escaped}'";
 			}
 		}
-		if(empty($id)){
-			$sql = "INSERT INTO `department_list` set {$data} ";
-		}else{
-			$sql = "UPDATE `department_list` set {$data} where id = '{$id}' ";
+		return "INSERT INTO `{$table}` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ")";
+	}
+	private function build_update_sql($table, $fields, $id, $exclude = array('id')){
+		$sets = array();
+		foreach($fields as $k => $v){
+			if(!in_array($k, $exclude)){
+				$col = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$k);
+				if($col === '') continue;
+				$escaped = $this->conn->real_escape_string((string)$v);
+				$sets[] = "`{$col}`='{$escaped}'";
+			}
 		}
-		$check = $this->conn->query("SELECT * FROM `department_list` where `name` = '{$name}' ".(is_numeric($id) && $id > 0 ? " and id != '{$id}'" : "")." ")->num_rows;
+		$sets[] = "`date_updated`=CURRENT_TIMESTAMP";
+		$eid = $this->conn->real_escape_string((string)$id);
+		return "UPDATE `{$table}` SET " . implode(', ', $sets) . " WHERE id = '{$eid}'";
+	}
+	function save_department(){
+		extract($_POST);
+		if(empty($id)){
+			$sql = $this->build_insert_sql('department_list', $_POST);
+		}else{
+			$sql = $this->build_update_sql('department_list', $_POST, $id);
+		}
+		$ename = $this->conn->real_escape_string((string)$name);
+		$eid = $this->conn->real_escape_string((string)($id ?? ''));
+		$check = $this->conn->query("SELECT * FROM `department_list` where `name` = '{$ename}' ".(is_numeric($id) && $id > 0 ? " and id != '{$eid}'" : "")." ")->num_rows;
 		if($check > 0){
 			$resp['status'] = 'failed';
 			$resp['msg'] = 'Department Name already exists.';
@@ -63,7 +84,8 @@ Class Master extends DBConnection {
 	}
 	function delete_department(){
 		extract($_POST);
-		$del = $this->conn->query("UPDATE `department_list` set delete_flag = 1 where id = '{$id}'");
+		$eid = $this->conn->real_escape_string((string)$id);
+		$del = $this->conn->query("UPDATE `department_list` set delete_flag = 1, date_updated = CURRENT_TIMESTAMP where id = '{$eid}'");
 		if($del){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success',"Department has been deleted successfully.");
@@ -75,21 +97,15 @@ Class Master extends DBConnection {
 	}
 	function save_course(){
 		extract($_POST);
-		$data = "";
-		foreach($_POST as $k =>$v){
-			if(!in_array($k,array('id'))){
-				if(!is_numeric($v))
-					$v = $this->conn->real_escape_string($v);
-				if(!empty($data)) $data .=",";
-				$data .= " `{$k}`='{$v}' ";
-			}
-		}
 		if(empty($id)){
-			$sql = "INSERT INTO `course_list` set {$data} ";
+			$sql = $this->build_insert_sql('course_list', $_POST);
 		}else{
-			$sql = "UPDATE `course_list` set {$data} where id = '{$id}' ";
+			$sql = $this->build_update_sql('course_list', $_POST, $id);
 		}
-		$check = $this->conn->query("SELECT * FROM `course_list` where `name` = '{$name}' and `department_id` = '{$department_id}' ".(is_numeric($id) && $id > 0 ? " and id != '{$id}'" : "")." ")->num_rows;
+		$ename = $this->conn->real_escape_string((string)$name);
+		$edept = $this->conn->real_escape_string((string)$department_id);
+		$eid = $this->conn->real_escape_string((string)($id ?? ''));
+		$check = $this->conn->query("SELECT * FROM `course_list` where `name` = '{$ename}' and `department_id` = '{$edept}' ".(is_numeric($id) && $id > 0 ? " and id != '{$eid}'" : "")." ")->num_rows;
 		if($check > 0){
 			$resp['status'] = 'failed';
 			$resp['msg'] = ' Course Name already exists on the selected Department.';
@@ -116,7 +132,8 @@ Class Master extends DBConnection {
 	}
 	function delete_course(){
 		extract($_POST);
-		$del = $this->conn->query("UPDATE `course_list` set delete_flag = 1 where id = '{$id}'");
+		$eid = $this->conn->real_escape_string((string)$id);
+		$del = $this->conn->query("UPDATE `course_list` set delete_flag = 1, date_updated = CURRENT_TIMESTAMP where id = '{$eid}'");
 		if($del){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success'," Course has been deleted successfully.");
@@ -128,21 +145,14 @@ Class Master extends DBConnection {
 	}
 	function save_student(){
 		extract($_POST);
-		$data = "";
-		foreach($_POST as $k =>$v){
-			if(!in_array($k,['id'])){
-				if(!is_numeric($v))
-					$v = $this->conn->real_escape_string($v);
-				if(!empty($data)) $data .=",";
-				$data .= " `{$k}`='{$v}' ";
-			}
-		}
 		if(empty($id)){
-			$sql = "INSERT INTO `student_list` set {$data} ";
+			$sql = $this->build_insert_sql('student_list', $_POST);
 		}else{
-			$sql = "UPDATE `student_list` set {$data} where id = '{$id}' ";
+			$sql = $this->build_update_sql('student_list', $_POST, $id);
 		}
-		$check = $this->conn->query("SELECT * FROM `student_list` where roll = '{$roll}' ".(!empty($id) ? " and id != '{$id}' " : "")." ")->num_rows;
+		$eroll = $this->conn->real_escape_string((string)$roll);
+		$eid = $this->conn->real_escape_string((string)($id ?? ''));
+		$check = $this->conn->query("SELECT * FROM `student_list` where roll = '{$eroll}' ".(!empty($id) ? " and id != '{$eid}' " : "")." ")->num_rows;
 		if($check > 0){
 			$resp['status'] = 'failed';
 			$resp['msg'] = "An error occured.";
@@ -168,7 +178,9 @@ Class Master extends DBConnection {
 	}
 	function delete_student(){
 		extract($_POST);
-		$del = $this->conn->query("DELETE FROM `student_list` where id = '{$id}'");
+		$eid = $this->conn->real_escape_string((string)$id);
+		$this->conn->query("DELETE FROM `academic_history` where student_id = '{$eid}'");
+		$del = $this->conn->query("DELETE FROM `student_list` where id = '{$eid}'");
 		if($del){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success'," Student has been deleted successfully.");
@@ -180,19 +192,10 @@ Class Master extends DBConnection {
 	}
 	function save_academic(){
 		extract($_POST);
-		$data = "";
-		foreach($_POST as $k =>$v){
-			if(!in_array($k,array('id'))){
-				if(!is_numeric($v))
-					$v = $this->conn->real_escape_string($v);
-				if(!empty($data)) $data .=",";
-				$data .= " `{$k}`='{$v}' ";
-			}
-		}
 		if(empty($id)){
-			$sql = "INSERT INTO `academic_history` set {$data} ";
+			$sql = $this->build_insert_sql('academic_history', $_POST);
 		}else{
-			$sql = "UPDATE `academic_history` set {$data} where id = '{$id}' ";
+			$sql = $this->build_update_sql('academic_history', $_POST, $id);
 		}
 		$save = $this->conn->query($sql);
 		if($save){
@@ -212,11 +215,12 @@ Class Master extends DBConnection {
 	}
 	function delete_academic(){
 		extract($_POST);
-		$get = $this->conn->query("SELECT * FROM `academic_history` where id = '{$id}'");
-		if($get->num_rows > 0){
+		$eid = $this->conn->real_escape_string((string)$id);
+		$get = $this->conn->query("SELECT * FROM `academic_history` where id = '{$eid}'");
+		if($get && $get->num_rows > 0){
 			$res = $get->fetch_array();
 		}
-		$del = $this->conn->query("DELETE FROM `academic_history` where id = '{$id}'");
+		$del = $this->conn->query("DELETE FROM `academic_history` where id = '{$eid}'");
 		if($del){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success'," Academic has been deleted successfully.");
@@ -228,8 +232,9 @@ Class Master extends DBConnection {
 	}
 	function update_student_status(){
 		extract($_POST);
-		
-		$update = $this->conn->query("UPDATE `student_list` set status = '{$status}' where id = '{$id}'");
+		$estatus = $this->conn->real_escape_string((string)$status);
+		$eid = $this->conn->real_escape_string((string)$id);
+		$update = $this->conn->query("UPDATE `student_list` set status = '{$estatus}', date_updated = CURRENT_TIMESTAMP where id = '{$eid}'");
 		if($update){
 			$resp['status'] = 'success';
 			$this->settings->set_flashdata('success'," Student's Status has been updated successfully.");

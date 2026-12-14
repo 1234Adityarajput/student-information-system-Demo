@@ -22,25 +22,34 @@ Class Users extends DBConnection {
 				return 4;
 			}
 		}
-		$chk = $this->conn->query("SELECT * FROM `users` where username ='{$username}' ".($id>0? " and id!= '{$id}' " : ""))->num_rows;
+		$eusername = $this->conn->real_escape_string((string)$username);
+		$eid = $this->conn->real_escape_string((string)($id ?? ''));
+		$chk = $this->conn->query("SELECT * FROM `users` where username ='{$eusername}' ".($id>0? " and id!= '{$eid}' " : ""))->num_rows;
 		if($chk > 0){
 			return 3;
 			exit;
 		}
+		$cols = array();
+		$vals = array();
+		$sets = array();
 		foreach($_POST as $k => $v){
-			if(in_array($k,array('firstname','middlename','lastname','username','type'))){
-				if(!empty($data)) $data .=" , ";
-				$data .= " {$k} = '{$v}' ";
+			if(in_array($k,array('firstname','middlename','lastname','username','type','status'))){
+				$ev = $this->conn->real_escape_string((string)$v);
+				$cols[] = "`{$k}`";
+				$vals[] = "'{$ev}'";
+				$sets[] = "`{$k}` = '{$ev}'";
 			}
 		}
 		if(!empty($password)){
 			$password = md5($password);
-			if(!empty($data)) $data .=" , ";
-			$data .= " `password` = '{$password}' ";
+			$epw = $this->conn->real_escape_string($password);
+			$cols[] = "`password`";
+			$vals[] = "'{$epw}'";
+			$sets[] = "`password` = '{$epw}'";
 		}
 
 		if(empty($id)){
-			$qry = $this->conn->query("INSERT INTO users set {$data}");
+			$qry = $this->conn->query("INSERT INTO `users` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ")");
 			if($qry){
 				$id = $this->conn->insert_id;
 				$this->settings->set_flashdata('success','User Details successfully saved.');
@@ -50,13 +59,13 @@ Class Users extends DBConnection {
 			}
 
 		}else{
-			$qry = $this->conn->query("UPDATE users set $data where id = {$id}");
+			$sets[] = "`date_updated` = CURRENT_TIMESTAMP";
+			$qry = $this->conn->query("UPDATE `users` SET " . implode(', ', $sets) . " WHERE id = '{$eid}'");
 			if($qry){
 				$this->settings->set_flashdata('success','User Details successfully updated.');
 				if($id == $this->settings->userdata('id')){
 					foreach($_POST as $k => $v){
 						if($k != 'id'){
-							if(!empty($data)) $data .=" , ";
 							$this->settings->set_userdata($k,$v);
 						}
 					}
@@ -98,7 +107,9 @@ Class Users extends DBConnection {
 				}
 			}
 			if(isset($uploaded_img)){
-				$this->conn->query("UPDATE users set `avatar` = CONCAT('{$fname}','?v=',unix_timestamp(CURRENT_TIMESTAMP)) where id = '{$id}' ");
+				$avatarVal = $this->conn->real_escape_string($fname . '?v=' . time());
+				$eid_up = $this->conn->real_escape_string((string)$id);
+				$this->conn->query("UPDATE users set `avatar` = '{$avatarVal}', `date_updated` = CURRENT_TIMESTAMP where id = '{$eid_up}' ");
 				if($id == $this->settings->userdata('id')){
 						$this->settings->set_userdata('avatar',$fname);
 				}
@@ -131,21 +142,30 @@ Class Users extends DBConnection {
 		}
 		extract($_POST);
 		$data = '';
-		$chk = $this->conn->query("SELECT * FROM `employee_list` where code ='{$code}' ".($id>0? " and id!= '{$id}' " : ""))->num_rows;
+		$ecode = $this->conn->real_escape_string((string)$code);
+		$eid_emp = $this->conn->real_escape_string((string)($id ?? ''));
+		$chk = $this->conn->query("SELECT * FROM `employee_list` where code ='{$ecode}' ".($id>0? " and id!= '{$eid_emp}' " : ""))->num_rows;
 		if($chk > 0){
 			$resp['status'] = 'failed';
 			$resp['msg'] = ' Employee Code already exists.';
 		}else{
+			$cols = array();
+			$vals = array();
+			$sets = array();
 			foreach($_POST as $k => $v){
 				if(!in_array($k,array('id'))){
-					if(!empty($data)) $data .=" , ";
-					$data .= " {$k} = '{$v}' ";
+					$col = preg_replace('/[^a-zA-Z0-9_]/', '', (string)$k);
+					if($col === '') continue;
+					$ev = $this->conn->real_escape_string((string)$v);
+					$cols[] = "`{$col}`";
+					$vals[] = "'{$ev}'";
+					$sets[] = "`{$col}` = '{$ev}'";
 				}
 			}
 			if(empty($id)){
-				$sql = "INSERT INTO employee_list set {$data}";
+				$sql = "INSERT INTO `employee_list` (" . implode(', ', $cols) . ") VALUES (" . implode(', ', $vals) . ")";
 			}else{
-				$sql = "UPDATE employee_list set {$data} where id = '{$id}' ";
+				$sql = "UPDATE `employee_list` SET " . implode(', ', $sets) . " where id = '{$eid_emp}' ";
 			}
 			$save = $this->conn->query($sql);
 			if($save){
@@ -180,7 +200,9 @@ Class Users extends DBConnection {
 								imagedestroy($gdImg);
 								imagedestroy($t_image);
 								if(isset($uploaded_img)){
-									$this->conn->query("UPDATE employee_list set `avatar` = CONCAT('{$fname}','?v=',unix_timestamp(CURRENT_TIMESTAMP)) where id = '{$eid}' ");
+									$avatarVal = $this->conn->real_escape_string($fname . '?v=' . time());
+									$eeid = $this->conn->real_escape_string((string)$eid);
+									$this->conn->query("UPDATE employee_list set `avatar` = '{$avatarVal}' where id = '{$eeid}' ");
 									if($this->settings->userdata('login_type') == 2 && $id == $this->settings->userdata('id')){
 											$this->settings->set_userdata('avatar',$fname);
 									}

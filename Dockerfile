@@ -1,7 +1,9 @@
 FROM php:8.2-apache
 
-# Install required system dependencies and PHP extensions (mysqli, gd)
+# Install required system dependencies and PHP extensions (gd, curl, mysqli)
 RUN apt-get update && apt-get install -y \
+    ca-certificates \
+    libcurl4-openssl-dev \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
@@ -9,7 +11,7 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j$(nproc) gd mysqli pdo pdo_mysql \
+    && docker-php-ext-install -j$(nproc) gd curl mysqli pdo pdo_mysql \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
 # Enable Apache mod_rewrite

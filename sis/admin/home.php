@@ -18,7 +18,7 @@
             <span class="info-box-number text-right">
                 <?php 
                     $q = $conn->query("SELECT * FROM `department_list` where delete_flag= 0 and `status` = 1 ");
-                    echo ($q && $q instanceof mysqli_result) ? $q->num_rows : 0;
+                    echo ($q && is_object($q) && isset($q->num_rows)) ? $q->num_rows : 0;
                 ?>
             </span>
             </div>
@@ -35,7 +35,7 @@
             <span class="info-box-number text-right">
                 <?php 
                     $q = $conn->query("SELECT * FROM `course_list` where delete_flag= 0 and `status` = 1 ");
-                    echo ($q && $q instanceof mysqli_result) ? $q->num_rows : 0;
+                    echo ($q && is_object($q) && isset($q->num_rows)) ? $q->num_rows : 0;
                 ?>
             </span>
             </div>
@@ -52,7 +52,7 @@
             <span class="info-box-number text-right">
                 <?php 
                     $q = $conn->query("SELECT * FROM `student_list`");
-                    echo ($q && $q instanceof mysqli_result) ? $q->num_rows : 0;
+                    echo ($q && is_object($q) && isset($q->num_rows)) ? $q->num_rows : 0;
                 ?>
             </span>
             </div>
@@ -69,7 +69,7 @@
             <span class="info-box-number text-right">
                 <?php 
                     $q = $conn->query("SELECT * FROM `academic_history`");
-                    echo ($q && $q instanceof mysqli_result) ? $q->num_rows : 0;
+                    echo ($q && is_object($q) && isset($q->num_rows)) ? $q->num_rows : 0;
                 ?>
             </span>
             </div>
