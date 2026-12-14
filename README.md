@@ -6,9 +6,9 @@ A complete web-based **Student Information System** built using PHP, **Cloudflar
 
 ## 🌐 Live Application Link
 
-- **Live URL:** [https://student-information-system-5wqk.onrender.com/](https://student-information-system-5wqk.onrender.com/)
-- **Admin Login:** [https://student-information-system-5wqk.onrender.com/admin/login.php](https://student-information-system-5wqk.onrender.com/admin/login.php)
-- **Database Setup & Health Check:** [https://student-information-system-5wqk.onrender.com/db_setup.php](https://student-information-system-5wqk.onrender.com/db_setup.php)
+- **Live URL:** [https://student-information-system-demo.onrender.com/](https://student-information-system-demo.onrender.com/)
+- **Admin Login:** [https://student-information-system-demo.onrender.com/admin/login.php](https://student-information-system-demo.onrender.com/admin/login.php)
+- **Database Setup & Health Check:** [https://student-information-system-demo.onrender.com/db_setup.php](https://student-information-system-demo.onrender.com/db_setup.php)
 
 ---
 
@@ -16,7 +16,7 @@ A complete web-based **Student Information System** built using PHP, **Cloudflar
 
 | Role | Username | Password | Access URL |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin` | `admin123` | [Open Login Page](https://student-information-system-5wqk.onrender.com/admin/login.php) |
+| **Administrator** | `admin` | `admin123` | [Open Login Page](https://student-information-system-demo.onrender.com/admin/login.php) |
 
 ---
 
@@ -39,7 +39,7 @@ Configure the following Environment Variables in the Render Dashboard:
 | `CF_API_TOKEN` | Cloudflare API Token with D1 Edit permission | `cfat_...` |
 | `CF_ACCOUNT_ID` | Cloudflare Account ID | `32cbc60d58af68dc6887fa102e910269` |
 | `CF_D1_DATABASE_ID` | Cloudflare D1 Database UUID | `0fd3dce3-8a2f-45e9-a234-5c1a448d9693` |
-| `BASE_URL` | Base Application URL | `https://student-information-system-5wqk.onrender.com/` |
+| `BASE_URL` | Base Application URL | `https://student-information-system-demo.onrender.com/` |
 
 ---
 
